@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>守护星 · 双智能体法治课堂 | 普法官 & 思辨官</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fa 0%, #cfe3fc 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'PingFang SC', system-ui, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* 主容器 */
+        .dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* 左右智能体卡片 */
+        .agent-card {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .avatar-area {
+            text-align: center;
+            padding: 20px 20px 12px;
+            background: #fffaf0;
+            border-bottom: 4px solid #ffcd94;
+            cursor: pointer;
+        }
+        .avatar-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffb347;
+            background: white;
+        }
+        .agent-name {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .agent-desc {
+            font-size: 12px;
+            color: #b97f2e;
+        }
+
+        .chat-log {
+            flex: 1;
+            height: 380px;
+            overflow-y: auto;
+            padding: 16px;
+            background: #fef7e8;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .bubble {
+            max-width: 90%;
+            padding: 10px 14px;
+            border-radius: 24px;
+            font-size: 16px;
+            line-height: 1.45;
+            word-break: break-word;
+            position: relative;
+        }
+        .user-bubble {
+            background: #d9e6f5;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+            color: #1a4a6e;
+        }
+        .agent-bubble {
+            background: white;
+            border: 1px solid #ffd49f;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            color: #2c3e4e;
+            font-size: 17px;
+            font-weight: 500;
+        }
+        .bubble-role {
+            font-weight: bold;
+            color: #c76e00;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .bubble-footer {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .copy-btn, .voice-fallback {
+            font-size: 11px;
+            background: #f0e4d0;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        .input-panel {
+            padding: 16px;
+            background: #fff7ec;
+            border-top: 1px solid #ffe0bb;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .text-input {
+            flex: 1;
+            padding: 12px 18px;
+            font-size: 16px;
+            border-radius: 60px;
+            border: 1px solid #eace9f;
+            background: white;
+            outline: none;
+        }
+        .mic-btn, .send-btn {
+            background: #ffdd99;
+            border: none;
+            padding: 0 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            height: 48px;
+            min-width: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mic-btn:active, .send-btn:active { transform: scale(0.96);}
+
+        /* 中间功能区 */
+        .function-panel {
+            width: 340px;
+            background: #fef9ef;
+            border-radius: 48px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .func-card {
+            background: #ffffffcc;
+            border-radius: 32px;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+        .func-title {
+            font-size: 20px;
+            font-weight: bold;
+            border-left: 8px solid #ffb347;
+            padding-left: 12px;
+            margin-bottom: 12px;
+        }
+        button, .action-btn {
+            background: #ffdd99;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px 6px 4px 0;
+            min-height: 44px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 40px;
+            border: 1px solid #e0c8a0;
+            margin: 8px 0;
+            font-size: 16px;
+        }
+        .keyword-tag {
+            background: #e0d6c0;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            margin: 5px;
+            font-size: 13px;
+        }
+        .audio-hint {
+            background: #ffecb3;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .law-selector {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #fef5e6;
+            border-radius: 28px;
+            padding: 8px;
+        }
+        .law-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ffe0b0;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .law-item:hover { background: #ffe2b5; }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2b5a8c;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 1000;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        footer {
+            max-width: 1500px;
+            margin: 20px auto 0;
+            font-size: 12px;
+            text-align: center;
+            color: #5a5a5a;
+        }
+        @media (max-width: 1000px) {
+            .dashboard { flex-direction: column; }
+            .function-panel { width: 100%; order: 3; flex-direction: row; flex-wrap: wrap; }
+            .func-card { flex: 1; min-width: 240px; }
+        }
+        .speaking-indicator {
+            font-size: 12px;
+            color: #c76e00;
+            margin-left: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- 普法官 左侧 -->
+    <div class="agent-card">
+        <div class="avatar-area" id="avatarLeftArea">
+            <img id="avatarLeft" class="avatar-img" src="https://api.dicebear.com/9.x/adventurer/svg?seed=Justice&backgroundColor=ffe0b5" alt="普法官">
+            <div class="agent-name">⚖️ 普法官</div>
+            <div class="agent-desc">温暖 · 法律翻译官</div>
+        </div>
+        <div class="chat-log" id="chatLeft"></div>
+        <div class="input-panel">
+            <div class="input-row">
+                <input type="text" id="inputLeft" class="text-input" placeholder="打字或语音提问...">
+                <button id="micLeft" class="mic-btn">🎤</button>
+                <button id="sendLeftBtn" class="send-btn">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 中间功能区 -->
+    <div class="function-panel">
+        <div class="func-card">
+            <div class="func-title">📖 教材检索</div>
+            <input type="text" id="textbookSearch" class="search-input" placeholder="输入关键词/年级/课名">
+            <button id="searchTextbookBtn">🔍 检索教材</button>
+            <button id="clearContextBtn" style="background:#e0c8a0;">清除教材上下文</button>
+            <div id="textbookResult" style="margin-top: 8px; font-size:13px;"></div>
+        </div>
+
+        <div class="func-card">
+            <div class="func-title">🎭 生活情境生成</div>
+            <button id="genSituationBtn">✨ 生成法治情境</button>
+            <div id="situationText" style="margin-top: 8px; background:#fff0db; border-radius:24px; padding:8px; font-size:14px;"></div>
+            <div style="margin-top: 8px; display: flex; gap: 8px;">
+                <button id="askPuSit">⚖️ 问普法官</button>
+                <button id="askSiSit">🤔 问思辨官</button>
+            </div>
+        </div>
+
+        <div class="func-card">
+            <div class="func-title">📊 关键词统计</div>
+            <button id="refreshStatsBtn">🔄 刷新统计</button>
+            <button id="exportStatsBtn">📎 导出关键词</button>
+            <div id="keywordCloud" style="margin-top: 8px; min-height: 80px;"></div>
+        </div>
+
+        <div class="func-card">
+            <div class="func-title">⚖️ 法律条文库</div>
+            <input type="text" id="lawSearchInput" class="search-input" placeholder="搜索法律">
+            <div id="lawList" class="law-selector"></div>
+        </div>
+
+        <div class="func-card">
+            <div class="func-title">📌 法治小贴士</div>
+            <div id="tipBox" style="background:#fff2df; padding:10px; border-radius:28px;">💡 法律是保护我们的铠甲</div>
+            <button id="refreshTip">换一换</button>
+            <button id="clearChatBtn">🗑️ 清空对话</button>
+        </div>
+        <div class="audio-hint">🔊 点击页面任意位置激活语音，智能体自动朗读</div>
+    </div>
+
+    <!-- 思辨官 右侧 -->
+    <div class="agent-card">
+        <div class="avatar-area" id="avatarRightArea">
+            <img id="avatarRight" class="avatar-img" src="https://api.dicebear.com/9.x/adventurer/svg?seed=Thinker&backgroundColor=c9e0ff" alt="思辨官">
+            <div class="agent-name">🤔 思辨官</div>
+            <div class="agent-desc">思辨教练 · 每次只问一个问题</div>
+        </div>
+        <div class="chat-log" id="chatRight"></div>
+        <div class="input-panel">
+            <div class="input-row">
+                <input type="text" id="inputRight" class="text-input" placeholder="打字或语音提问...">
+                <button id="micRight" class="mic-btn">🎤</button>
+                <button id="sendRightBtn" class="send-btn">📤</button>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>守护星 · 双智能体 | 依托豆包大模型 | 语音互动 | 教师可导出提问关键词</footer>
+
+<script>
+    // ======================= 火山方舟豆包 API 配置 =======================
+    const API_KEY = 'ark-3cda4949-544d-4bb6-bc58-23513f63a6e1-78340';
+    const MODEL_ID = 'doubao-1-5-lite-32k-250115';
+    const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
+    let useRealAPI = true;
+
+    // 全局状态
+    let historyLeft = [];      // 普法官对话历史
+    let historyRight = [];     // 思辨官对话历史
+    let allQuestions = [];     // 学生提问原文（用于关键词统计）
+    let currentSituationText = '';
+    let currentTextbookContext = '';   // 教材上下文
+    let pendingConfirm = null;         // 思辨官追问确认框定时器
+
+    // 语音相关
+    let audioEnabled = false;
+    let speechSynth = window.speechSynthesis;
+    let currentUtterance = null;
+    let recognition = null;
+    let currentMicAgent = null;
+
+    // DOM 元素
+    const chatLeftDiv = document.getElementById('chatLeft');
+    const chatRightDiv = document.getElementById('chatRight');
+    const inputLeft = document.getElementById('inputLeft');
+    const inputRight = document.getElementById('inputRight');
+    const sendLeftBtn = document.getElementById('sendLeftBtn');
+    const sendRightBtn = document.getElementById('sendRightBtn');
+    const micLeft = document.getElementById('micLeft');
+    const micRight = document.getElementById('micRight');
+    const genSituationBtn = document.getElementById('genSituationBtn');
+    const situationTextDiv = document.getElementById('situationText');
+    const askPuSit = document.getElementById('askPuSit');
+    const askSiSit = document.getElementById('askSiSit');
+    const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+    const exportStatsBtn = document.getElementById('exportStatsBtn');
+    const keywordCloudDiv = document.getElementById('keywordCloud');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const refreshTip = document.getElementById('refreshTip');
+    const tipBox = document.getElementById('tipBox');
+    const textbookSearch = document.getElementById('textbookSearch');
+    const searchTextbookBtn = document.getElementById('searchTextbookBtn');
+    const textbookResult = document.getElementById('textbookResult');
+    const clearContextBtn = document.getElementById('clearContextBtn');
+    const lawSearchInput = document.getElementById('lawSearchInput');
+    const lawListDiv = document.getElementById('lawList');
+    const avatarLeft = document.getElementById('avatarLeft');
+    const avatarRight = document.getElementById('avatarRight');
+    const avatarLeftArea = document.getElementById('avatarLeftArea');
+    const avatarRightArea = document.getElementById('avatarRightArea');
+
+    // ========== 辅助函数 ==========
+    function showToast(msg) {
+        let toast = document.querySelector('.toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+    }
+
+    // 保存/加载本地存储
+    function saveConversations() {
+        const data = {
+            leftMessages: chatLeftDiv.innerHTML,
+            rightMessages: chatRightDiv.innerHTML,
+            historyLeft, historyRight, allQuestions
+        };
+        localStorage.setItem('shouhuxing_data', JSON.stringify(data));
+    }
+    function loadConversations() {
+        const raw = localStorage.getItem('shouhuxing_data');
+        if (!raw) return;
+        try {
+            const data = JSON.parse(raw);
+            chatLeftDiv.innerHTML = data.leftMessages;
+            chatRightDiv.innerHTML = data.rightMessages;
+            historyLeft = data.historyLeft || [];
+            historyRight = data.historyRight || [];
+            allQuestions = data.allQuestions || [];
+            // 滚动到底部
+            chatLeftDiv.scrollTop = chatLeftDiv.scrollHeight;
+            chatRightDiv.scrollTop = chatRightDiv.scrollHeight;
+        } catch(e) {}
+    }
+
+    // 添加消息到聊天区（同时保存）
+    function addMessage(agent, text, isUser = false, skipRecord = false) {
+        const chatDiv = agent === 'left' ? chatLeftDiv : chatRightDiv;
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${isUser ? 'user-bubble' : 'agent-bubble'}`;
+        if (!isUser) {
+            const roleSpan = document.createElement('div');
+            roleSpan.className = 'bubble-role';
+            roleSpan.innerText = agent === 'left' ? '普法官' : '思辨官';
+            bubble.appendChild(roleSpan);
+            const textSpan = document.createElement('span');
+            textSpan.innerText = text;
+            bubble.appendChild(textSpan);
+            // 底部按钮
+            const footer = document.createElement('div');
+            footer.className = 'bubble-footer';
+            const copyBtn = document.createElement('button');
+            copyBtn.innerText = '📋 复制';
+            copyBtn.className = 'copy-btn';
+            copyBtn.onclick = () => { navigator.clipboard.writeText(text); showToast('已复制'); };
+            const voiceFallback = document.createElement('button');
+            voiceFallback.innerText = '🔊 配音备用';
+            voiceFallback.className = 'voice-fallback';
+            voiceFallback.onclick = () => {
+                window.open('https://www.xfyun.cn/services/online_tts', '_blank');
+                showToast('请将上方文本粘贴到配音网站');
+            };
+            footer.appendChild(copyBtn);
+            footer.appendChild(voiceFallback);
+            bubble.appendChild(footer);
+        } else {
+            bubble.innerText = text;
+            if (!skipRecord) allQuestions.push(text);
+        }
+        chatDiv.appendChild(bubble);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+        // 保存历史
+        const history = agent === 'left' ? historyLeft : historyRight;
+        history.push({ role: isUser ? 'user' : 'assistant', content: text });
+        while (history.length > 30) history.shift();
+        saveConversations();
+    }
+
+    // 内置备用回答（API降级）
+    function getFallbackAnswer(agent, question) {
+        const q = question.toLowerCase();
+        if (agent === 'left') {
+            if (q.includes('未成年人')) return "未成年人是指未满18周岁的公民，法律给予特殊保护，比如不能独自打工、不能深夜在外逗留。";
+            if (q.includes('8岁')) return "8岁可以独立买文具、收压岁钱（小金额），这叫限制民事行为能力，大事需要父母帮忙。";
+            if (q.includes('12岁')) return "12岁可以骑自行车上路，如果做了严重坏事也要开始承担一点法律责任。";
+            if (q.includes('14岁')) return "14岁要对故意伤害等严重行为负责，法律提醒我们要学会控制情绪。";
+            if (q.includes('保护') && q.includes('约束')) return "法律是保护伞也是红绿灯，保护我们不受伤害，也约束我们不做危险的事。";
+            return "我是普法官，你可以问我关于年龄、法律保护的问题，我会用简单的话解释。";
+        } else {
+            if (q.includes('保护')) return "你觉得这个规定是保护还是限制？为什么？";
+            return "想一想，法律为什么要这样规定？它保护了谁？";
+        }
+    }
+
+    // 调用豆包API
+    async function callDoubao(agent, userQuestion) {
+        if (!useRealAPI) throw new Error('API disabled');
+        let systemPrompt = agent === 'left'
+            ? "你叫普法官，面向小学生解释法律。用生活化语言，举例说明，回答不超过80字。"
+            : "你叫思辨官，每次只问一个问题引导学生思考，回答一句话，不超过30字，以问号结尾。";
+        if (agent === 'left' && currentTextbookContext) {
+            systemPrompt += ` 当前正在学习的教材内容是：${currentTextbookContext}，请结合教材回答。`;
+        }
+        const messages = [
+            { role: "system", content: systemPrompt },
+            ...(agent === 'left' ? historyLeft.slice(-8) : historyRight.slice(-8)),
+            { role: "user", content: userQuestion }
+        ];
+        const resp = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
+            body: JSON.stringify({ model: MODEL_ID, messages, temperature: 0.7, max_tokens: 200 })
+        });
+        if (!resp.ok) throw new Error(`API ${resp.status}`);
+        const data = await resp.json();
+        return data.choices[0].message.content;
+    }
+
+    // 语音朗读（带状态提示）
+    function speakText(text, agent) {
+        if (!audioEnabled || !speechSynth) return;
+        if (currentUtterance) speechSynth.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.lang = 'zh-CN';
+        utterance.pitch = agent === 'left' ? 1.3 : 0.9;
+        let voices = speechSynth.getVoices();
+        const setVoiceAndSpeak = () => {
+            if (agent === 'left') {
+                const female = voices.find(v => v.lang.includes('zh-CN') && (v.name.includes('Tingting') || v.name.includes('Xiaoxiao') || v.name.includes('女')));
+                if (female) utterance.voice = female;
+            } else {
+                const male = voices.find(v => v.lang.includes('zh-CN') && (v.name.includes('Yunyang') || v.name.includes('Yunjian') || v.name.includes('男')));
+                if (male) utterance.voice = male;
+            }
+            // 显示朗读状态
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'speaking-indicator';
+            statusSpan.innerText = '🔊 正在朗读...';
+            const targetDiv = agent === 'left' ? chatLeftDiv : chatRightDiv;
+            targetDiv.appendChild(statusSpan);
+            setTimeout(() => statusSpan.remove(), 3000);
+            speechSynth.speak(utterance);
+            currentUtterance = utterance;
+            utterance.onend = () => { currentUtterance = null; };
+        };
+        if (voices.length === 0) {
+            speechSynth.onvoiceschanged = () => {
+                voices = speechSynth.getVoices();
+                setVoiceAndSpeak();
+            };
+        } else {
+            setVoiceAndSpeak();
+        }
+    }
+
+    // 核心提问函数
+    async function askAgent(agent, userQuestion, isAuto = false) {
+        if (!userQuestion.trim()) return;
+        addMessage(agent, userQuestion, true);
+        if (agent === 'left') inputLeft.value = '';
+        else inputRight.value = '';
+
+        // 清除之前的思辨官确认框
+        if (window.pendingConfirmTimer) clearTimeout(window.pendingConfirmTimer);
+        if (window.confirmBox) window.confirmBox.remove();
+
+        let reply = '';
+        try {
+            reply = await callDoubao(agent, userQuestion);
+        } catch(e) {
+            console.warn("API降级", e);
+            reply = getFallbackAnswer(agent, userQuestion);
+        }
+        addMessage(agent, reply, false);
+        speakText(reply, agent);
+
+        // 普法官回答后，弹出非阻塞确认框询问是否让思辨官追问
+        if (agent === 'left' && !isAuto) {
+            // 延迟1秒等待朗读启动，然后显示确认框
+            setTimeout(() => {
+                // 创建自定义浮动确认框
+                const confirmDiv = document.createElement('div');
+                confirmDiv.style.position = 'fixed';
+                confirmDiv.style.bottom = '80px';
+                confirmDiv.style.right = '20px';
+                confirmDiv.style.background = '#2b5a8c';
+                confirmDiv.style.color = 'white';
+                confirmDiv.style.padding = '12px 20px';
+                confirmDiv.style.borderRadius = '60px';
+                confirmDiv.style.zIndex = '1000';
+                confirmDiv.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+                confirmDiv.style.display = 'flex';
+                confirmDiv.style.gap = '12px';
+                confirmDiv.style.alignItems = 'center';
+                confirmDiv.innerHTML = '<span>🤔 是否让思辨官继续追问？</span><button id="confirmYes" style="background:#ffdd99;border:none;padding:4px 12px;border-radius:40px;">是</button><button id="confirmNo" style="background:#ddd;border:none;padding:4px 12px;border-radius:40px;">否</button>';
+                document.body.appendChild(confirmDiv);
+                window.confirmBox = confirmDiv;
+                const closeConfirm = () => confirmDiv.remove();
+                document.getElementById('confirmYes').onclick = async () => {
+                    closeConfirm();
+                    const followUp = `学生问：“${userQuestion}”，普法官回答：“${reply}”。请你作为思辨官，基于此提出一个追问，引导学生思考保护与约束的关系。只问一个问题。`;
+                    try {
+                        let siReply = await callDoubao('right', followUp);
+                        if (!siReply) siReply = "你觉得这个保护与约束之间有什么联系呢？";
+                        addMessage('right', siReply, false);
+                        speakText(siReply, 'right');
+                    } catch(e) { console.warn(e); }
+                };
+                document.getElementById('confirmNo').onclick = closeConfirm;
+                // 10秒自动关闭
+                window.pendingConfirmTimer = setTimeout(() => {
+                    if (window.confirmBox) window.confirmBox.remove();
+                }, 10000);
+            }, 800);
+        }
+    }
+
+    // 语音识别
+    function initSpeechRecognition() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert("当前浏览器不支持语音识别，请使用Chrome或Edge");
+            return null;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recog = new SpeechRecognition();
+        recog.continuous = false;
+        recog.interimResults = false;
+        recog.lang = 'zh-CN';
+        return recog;
+    }
+    function startVoiceInput(agent) {
+        if (!audioEnabled) { showToast("请先点击页面任意位置激活语音"); return; }
+        if (!recognition) {
+            recognition = initSpeechRecognition();
+            if (!recognition) return;
+        }
+        currentMicAgent = agent;
+        recognition.start();
+        const targetInput = agent === 'left' ? inputLeft : inputRight;
+        targetInput.placeholder = "🎤 正在聆听...";
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            targetInput.value = transcript;
+            targetInput.placeholder = "打字或语音提问...";
+            askAgent(agent, transcript);
+        };
+        recognition.onerror = () => {
+            targetInput.placeholder = "语音识别失败，请手动输入";
+            setTimeout(() => { targetInput.placeholder = "打字或语音提问..."; }, 2000);
+        };
+        recognition.onend = () => {
+            targetInput.placeholder = "打字或语音提问...";
+        };
+    }
+    micLeft.addEventListener('click', () => startVoiceInput('left'));
+    micRight.addEventListener('click', () => startVoiceInput('right'));
+
+    // 发送按钮
+    sendLeftBtn.addEventListener('click', () => { const v = inputLeft.value.trim(); if(v) askAgent('left', v); });
+    sendRightBtn.addEventListener('click', () => { const v = inputRight.value.trim(); if(v) askAgent('right', v); });
+    inputLeft.addEventListener('keypress', (e) => { if(e.key==='Enter') sendLeftBtn.click(); });
+    inputRight.addEventListener('keypress', (e) => { if(e.key==='Enter') sendRightBtn.click(); });
+
+    // 头像切换（本地图片）
+    function setupAvatar(avatarImg) {
+        avatarImg.style.cursor = 'pointer';
+        avatarImg.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        avatarImg.src = ev.target.result;
+                        localStorage.setItem(avatarImg.id + '_avatar', ev.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            fileInput.click();
+        });
+        const saved = localStorage.getItem(avatarImg.id + '_avatar');
+        if (saved) avatarImg.src = saved;
+    }
+    setupAvatar(avatarLeft);
+    setupAvatar(avatarRight);
+
+    // 清空对话
+    clearChatBtn.addEventListener('click', () => {
+        chatLeftDiv.innerHTML = '';
+        chatRightDiv.innerHTML = '';
+        historyLeft = [];
+        historyRight = [];
+        allQuestions = [];
+        localStorage.removeItem('shouhuxing_data');
+        addMessage('left', '你好！我是普法官，法律问题随时问我～', false);
+        addMessage('right', '我是思辨官，每次只问一个问题，一起思考吧。', false);
+        showToast("对话已清空");
+    });
+
+    // 情境生成
+    async function generateSituation() {
+        let text = '';
+        try {
+            const resp = await callDoubao('left', "请生成一个贴近小学生生活的法律情境故事，关于未成年人保护、责任或规则，120字以内。");
+            text = resp;
+        } catch(e) {
+            const arr = ["12岁的小华想骑电动车上学，爸爸说法律规定12岁只能骑自行车。小华不服气。","8岁的小明收到2000元压岁钱，想全部买游戏皮肤，妈妈不同意。","小美认为自己是未成年人不用做家务，妈妈说家庭责任人人有份。"];
+            text = arr[Math.floor(Math.random() * arr.length)];
+        }
+        currentSituationText = text;
+        situationTextDiv.innerHTML = `📖 ${text}`;
+    }
+    genSituationBtn.addEventListener('click', generateSituation);
+    askPuSit.addEventListener('click', () => { if(currentSituationText) askAgent('left', `请分析这个情境：${currentSituationText}`); });
+    askSiSit.addEventListener('click', () => { if(currentSituationText) askAgent('right', `针对这个情境：${currentSituationText}，请提出一个追问。`); });
+
+    // 关键词提取（2-4字核心词）
+    function extractKeywords(textArr) {
+        const allText = textArr.join(' ').toLowerCase();
+        const stopWords = ['的','了','是','我','你','他','她','它','们','吗','呢','吧','啊','哦','嗯','什么','怎么','为什么','哪个','哪些','哪里','这个','那个','这些','那些','有','在','不','和','与','或','就','都','也','还','要','会','能','可以','被','把','给','让','对','从','向','到','比','按','跟','以','为','又','并','而','但','所以','虽然','因为','如果','那么'];
+        const words = allText.split(/[，,。？?！!；;：\s]+/);
+        const freq = {};
+        for (let w of words) {
+            if (w.length < 2 || w.length > 4) continue;
+            if (stopWords.includes(w)) continue;
+            if (/^\d+$/.test(w)) continue;
+            freq[w] = (freq[w] || 0) + 1;
+        }
+        return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0, 15);
+    }
+    function updateKeywordDisplay() {
+        if (allQuestions.length === 0) { keywordCloudDiv.innerHTML = '<span>暂无学生提问</span>'; return; }
+        const keywords = extractKeywords(allQuestions);
+        if (keywords.length === 0) { keywordCloudDiv.innerHTML = '<span>暂无有效关键词</span>'; return; }
+        keywordCloudDiv.innerHTML = keywords.map(([k,v]) => `<span class="keyword-tag">${k} (${v})</span>`).join('');
+    }
+    refreshStatsBtn.addEventListener('click', updateKeywordDisplay);
+    exportStatsBtn.addEventListener('click', () => {
+        const keywords = extractKeywords(allQuestions);
+        let csv = "关键词,频次\n" + keywords.map(([k,v]) => `${k},${v}`).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8;"});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `守护星_关键词_${new Date().toISOString().slice(0,19)}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast("已导出CSV文件");
+    });
+
+    // 教材检索
+    searchTextbookBtn.addEventListener('click', () => {
+        let kw = textbookSearch.value.trim();
+        if (!kw) { textbookResult.innerHTML = '请输入关键词'; return; }
+        const url = `https://basic.smartedu.cn/tchMaterial?search=${encodeURIComponent(kw)}`;
+        textbookResult.innerHTML = `<a href="${url}" target="_blank">🔗 点击查看“${kw}”教材资源（国家中小学智慧教育平台）</a>`;
+        currentTextbookContext = kw;
+        showToast(`已绑定教材：${kw}，普法官将结合教材回答`);
+    });
+    clearContextBtn.addEventListener('click', () => {
+        currentTextbookContext = '';
+        textbookResult.innerHTML = '';
+        showToast("已清除教材上下文");
+    });
+
+    // 法律条文库
+    const lawDatabase = [
+        { name: "《中华人民共和国未成年人保护法》", link: "https://www.gov.cn/xinwen/2020-10/18/content_5552125.htm" },
+        { name: "《中华人民共和国预防未成年人犯罪法》", link: "https://www.gov.cn/xinwen/2020-12/27/content_5574364.htm" },
+        { name: "《中华人民共和国义务教育法》", link: "https://www.gov.cn/banshi/2005-05/25/content_918.htm" },
+        { name: "《中华人民共和国民法典》 (未成年人条款)", link: "https://www.court.gov.cn/fabu-xiangqing-228651.html" },
+        { name: "《中华人民共和国宪法》 (公民基本权利)", link: "https://www.gov.cn/guoqing/2018-03/22/content_5276318.htm" }
+    ];
+    function renderLawList(filter = '') {
+        const filtered = lawDatabase.filter(l => l.name.toLowerCase().includes(filter.toLowerCase()));
+        lawListDiv.innerHTML = filtered.map(law => `<div class="law-item" data-law="${law.name}" data-link="${law.link}">📜 ${law.name}</div>`).join('');
+        document.querySelectorAll('.law-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const lawName = el.getAttribute('data-law');
+                const lawLink = el.getAttribute('data-link');
+                window.open(lawLink, '_blank');
+                askAgent('left', `请帮我解读${lawName}中与小学生相关的重要条款。`);
+            });
+        });
+    }
+    lawSearchInput.addEventListener('input', (e) => renderLawList(e.target.value));
+    renderLawList();
+
+    // 法治小贴士
+    const tips = [
+        "💡 8岁就可以自己买文具啦！这叫“限制民事行为能力”。",
+        "⚖️ 法律是红绿灯，也是保护伞。",
+        "📚 12岁可以骑自行车上路，但要遵守交规。",
+        "👪 父母有教育保护未成年人的责任。",
+        "🏛️ 《未成年人保护法》有六大保护：家庭、学校、社会、网络、政府、司法。"
+    ];
+    function showRandomTip() { tipBox.innerHTML = `💡 ${tips[Math.floor(Math.random() * tips.length)]}`; }
+    refreshTip.addEventListener('click', showRandomTip);
+
+    // 激活语音（用户首次点击）
+    function enableAudioOnFirstClick() {
+        if (!audioEnabled) {
+            audioEnabled = true;
+            const hints = document.querySelectorAll('.audio-hint');
+            hints.forEach(h => h.innerHTML = '🔊 语音已激活！智能体会自动朗读。');
+            showToast("语音已激活，现在可以语音输入和自动朗读");
+        }
+    }
+    document.body.addEventListener('click', enableAudioOnFirstClick, { once: true });
+
+    // 加载历史对话
+    loadConversations();
+    if (chatLeftDiv.children.length === 0) {
+        addMessage('left', '同学们好！我是普法官，法律问题随时问我，我会用大白话解释～', false);
+        addMessage('right', '我是思辨官，每次只问一个问题，帮你深入思考。准备好挑战了吗？', false);
+    }
+    showRandomTip();
+</script>
+</body>
+</html>
